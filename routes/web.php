@@ -4,6 +4,8 @@ use App\Http\Controllers\KegiatanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PoinMahasiswaController;
+use App\Http\Controllers\RubrikController;
+use App\Http\Controllers\ArsipKaryaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,6 +39,8 @@ Route::middleware(['auth', 'role:admin_prodi'])->group(function () {
     Route::resource('kegiatan', KegiatanController::class)->except(['index']);
     Route::get('/admin/validasi-poin', [PoinMahasiswaController::class, 'daftarValidasi'])->name('admin.validasi');
     Route::patch('/admin/validasi-poin/{poin}', [PoinMahasiswaController::class, 'prosesValidasi'])->name('admin.validasi.proses');
+    Route::resource('rubrik', RubrikController::class)->except(['show']);
+    // mengunci pengelolaan rubrik hanya untuk admin prodi
 });
 // menghubungkan URL dashboard dan CRUD jurnal poin ke hak akses Mahasiswa, serta URL validasi poin ke hak akses Admin Prodi
 
@@ -45,6 +49,12 @@ Route::middleware(['auth', 'role:dosen_wali'])->group(function () {
     Route::get('/dosen/dashboard', fn () => view('dosen.dashboard'))->name('dosen.dashboard');
 });
 // mengatur izin akses tiap halaman
+
+// fitur bersama antara mahasiswa & admin prodi
+Route::middleware(['auth', 'role:mahasiswa,admin_prodi'])->group(function () {
+    Route::resource('arsip', ArsipKaryaController::class)->except(['show']);
+});
+// arsip bisa diakses oleh Mahasiswa dan Admin Prodi
 
 Route::get('/', [KegiatanController::class, 'index']);
 Route::resource('kegiatan', KegiatanController::class);

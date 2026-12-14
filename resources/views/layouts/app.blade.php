@@ -32,10 +32,13 @@
                 @auth
                     @if (auth()->user()->role === 'admin_prodi')
                         <a href="{{ route('admin.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Admin</a>
+                        <a href="{{ route('rubrik.index') }}" class="hover:text-[#8A3B3E]">Rubrik P2PBM</a>
+                        <a href="{{ route('arsip.index') }}" class="hover:text-[#8A3B3E]">Arsip Karya</a>
                     @elseif (auth()->user()->role === 'dosen_wali')
                         <a href="{{ route('dosen.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Dosen</a>
                     @else
                         <a href="{{ route('mahasiswa.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Saya</a>
+                        <a href="{{ route('arsip.index') }}" class="hover:text-[#8A3B3E]">Arsip Karya</a>
                     @endif
 
                     <form action="{{ route('logout') }}" method="POST" class="inline">
