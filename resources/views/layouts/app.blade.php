@@ -34,10 +34,13 @@
                         <a href="{{ route('admin.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Admin</a>
                         <a href="{{ route('rubrik.index') }}" class="hover:text-[#8A3B3E]">Rubrik P2PBM</a>
                         <a href="{{ route('arsip.index') }}" class="hover:text-[#8A3B3E]">Arsip Karya</a>
+                        <a href="{{ route('perwalian.index') }}" class="hover:text-[#8A3B3E]">Perwalian</a>
                     @elseif (auth()->user()->role === 'dosen_wali')
                         <a href="{{ route('dosen.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Dosen</a>
+                        <a href="{{ route('perwalian.index') }}" class="hover:text-[#8A3B3E]">Catatan Perwalian</a>
                     @else
                         <a href="{{ route('mahasiswa.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Saya</a>
+                        <a href="{{ route('bookmark.index') }}" class="hover:text-[#8A3B3E]">Pengingat Jadwal</a>
                         <a href="{{ route('arsip.index') }}" class="hover:text-[#8A3B3E]">Arsip Karya</a>
                     @endif
 

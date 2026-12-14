@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\BookmarkJadwal;
 use Illuminate\Http\Request;
+use App\Models\Kegiatan;
+use Illuminate\Support\Facades\Auth;
 
 class BookmarkJadwalController extends Controller
 {
@@ -12,7 +14,12 @@ class BookmarkJadwalController extends Controller
      */
     public function index()
     {
-        //
+        $bookmark = BookmarkJadwal::with('kegiatan')
+            ->where('user_id', Auth::id())
+            ->orderBy('tanggal_pengingat')
+            ->get();
+
+        return view('bookmark.index', compact('bookmark'));
     }
 
     /**
@@ -20,7 +27,8 @@ class BookmarkJadwalController extends Controller
      */
     public function create()
     {
-        //
+        $kegiatan = Kegiatan::orderBy('tenggat_pendaftaran')->get();
+        return view('bookmark.create', compact('kegiatan'));
     }
 
     /**
@@ -28,7 +36,15 @@ class BookmarkJadwalController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'kegiatan_id' => 'required|exists:kegiatan,id',
+            'tanggal_pengingat' => 'required|date',
+        ]);
+
+        $data['user_id'] = Auth::id();
+
+        BookmarkJadwal::create($data);
+        return redirect()->route('bookmark.index')->with('sukses', 'Jadwal kegiatan berhasil disimpan ke pengingat.');
     }
 
     /**
@@ -42,24 +58,39 @@ class BookmarkJadwalController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(BookmarkJadwal $bookmarkJadwal)
+    public function edit(BookmarkJadwal $bookmark)
     {
-        //
+        abort_if($bookmark->user_id !== Auth::id(), 403);
+        $kegiatan = Kegiatan::orderBy('tenggat_pendaftaran')->get();
+        return view('bookmark.edit', compact('bookmark', 'kegiatan'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, BookmarkJadwal $bookmarkJadwal)
+    public function update(Request $request, BookmarkJadwal $bookmark)
     {
-        //
+        abort_if($bookmark->user_id !== Auth::id(), 403);
+
+        $data = $request->validate([
+            'kegiatan_id' => 'required|exists:kegiatan,id',
+            'tanggal_pengingat' => 'required|date',
+        ]);
+
+        $bookmark->update($data);
+        return redirect()->route('bookmark.index')->with('sukses', 'Tanggal pengingat berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(BookmarkJadwal $bookmarkJadwal)
+    public function destroy(BookmarkJadwal $bookmark)
     {
-        //
+        abort_if($bookmark->user_id !== Auth::id(), 403);
+        $bookmark->delete();
+
+        return redirect()->route('bookmark.index')->with('sukses', 'Pengingat jadwal berhasil dihapus.');
     }
 }
+// mengatur CRUD pengingat jadwal mahasiswa
+// mengurutkannya berdasarkan tanggal pengingat terdekat

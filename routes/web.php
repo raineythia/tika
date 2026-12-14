@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PoinMahasiswaController;
 use App\Http\Controllers\RubrikController;
+use App\Http\Controllers\BookmarkJadwalController;
+use App\Http\Controllers\PerwalianController;
 use App\Http\Controllers\ArsipKaryaController;
 
 /*
@@ -26,11 +28,12 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-
 // halaman mahasiswa
 Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
     Route::get('/mahasiswa/dashboard', [PoinMahasiswaController::class, 'dashboard'])->name('mahasiswa.dashboard');
     Route::resource('poin', PoinMahasiswaController::class)->except(['show']);
+    Route::resource('bookmark', BookmarkJadwalController::class)->except(['show']);
+    // mengatur izin akses fitur bookmark khusus Mahasiswa
 });
 
 // halaman admin (include CRUD kegiatan)
@@ -46,7 +49,7 @@ Route::middleware(['auth', 'role:admin_prodi'])->group(function () {
 
 // halaman doswal
 Route::middleware(['auth', 'role:dosen_wali'])->group(function () {
-    Route::get('/dosen/dashboard', fn () => view('dosen.dashboard'))->name('dosen.dashboard');
+    Route::get('/dosen/dashboard', [PerwalianController::class, 'dashboardDosen'])->name('dosen.dashboard');
 });
 // mengatur izin akses tiap halaman
 
@@ -55,6 +58,12 @@ Route::middleware(['auth', 'role:mahasiswa,admin_prodi'])->group(function () {
     Route::resource('arsip', ArsipKaryaController::class)->except(['show']);
 });
 // arsip bisa diakses oleh Mahasiswa dan Admin Prodi
+
+// fitur bersama antara admin prodi dan doswal
+Route::middleware(['auth', 'role:admin_prodi,dosen_wali'])->group(function () {
+    Route::resource('perwalian', PerwalianController::class)->except(['show']);
+});
+// pengelolaan perwalian untuk Admin Prodi serta Dosen Wali
 
 Route::get('/', [KegiatanController::class, 'index']);
 Route::resource('kegiatan', KegiatanController::class);

@@ -47,4 +47,15 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function poinMahasiswa()
+    {
+        return $this->hasMany(PoinMahasiswa::class, 'user_id');
+    }
+
+    public function mahasiswaBimbingan()
+    {
+        return $this->hasMany(User::class, 'dosen_wali_id');
+    }
 }
+// memudahkan doswal mengambil daftar mahasiswa bimbingannya dan rincian poin tiap mahasiswa
