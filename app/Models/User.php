@@ -19,9 +19,14 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'nim_nip',
+        'angkatan',   
         'email',
         'password',
+        'role',
+        'dosen_wali_id',
     ];
+    // mendaftarkan kolom identitas akademik, role, dan ID dosen wali ke daftar aman mass assignment Laravel agar tidak terkena error MassAssignmentException saat menyimpan data pengguna
 
     /**
      * The attributes that should be hidden for serialization.

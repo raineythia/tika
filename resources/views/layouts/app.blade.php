@@ -26,8 +26,25 @@
                 <a href="/" class="font-tropika text-3xl text-[#8A3B3E]">TIKA</a>
                 <p class="font-tropika text-sm text-[#5C4332]">Tracker Informasi Kegiatan & Asesmen Poin</p>
             </div>
-            <nav class="flex gap-4 text-sm font-medium">
+            <nav class="flex items-center gap-4 text-sm font-medium">
                 <a href="{{ route('kegiatan.index') }}" class="hover:text-[#8A3B3E]">Katalog Kegiatan</a>
+
+                @auth
+                    @if (auth()->user()->role === 'admin_prodi')
+                        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Admin</a>
+                    @elseif (auth()->user()->role === 'dosen_wali')
+                        <a href="{{ route('dosen.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Dosen</a>
+                    @else
+                        <a href="{{ route('mahasiswa.dashboard') }}" class="hover:text-[#8A3B3E]">Dashboard Saya</a>
+                    @endif
+
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="text-[#8A3B3E] font-semibold">Keluar</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn-terracotta px-4 py-1.5 rounded-xl">Masuk</a>
+                @endauth
             </nav>
         </div>
     </header>
